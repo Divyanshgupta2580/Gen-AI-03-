@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuChat — Whole-Document Analyzer &amp; Grounded Q&amp;A</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2338bdf8'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='18' fill='%230f172a'>D</text></svg>" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <header class="brand">
+        <div class="brand-mark">D</div>
+        <div>
+          <h1>DocuChat</h1>
+          <p>Whole-Document RAG &amp; Chunk Verifier</p>
+        </div>
+      </header>
+
+      <section class="panel upload-panel">
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md,.markdown,.csv,.json" hidden />
+          <span class="dropzone-icon">+</span>
+          <span class="dropzone-title">Upload Document</span>
+          <span class="dropzone-sub">PDF, DOCX, TXT, MD, CSV, JSON (max 25 MB)</span>
+        </label>
+        <div id="uploadStatus" class="status-line" aria-live="polite"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Documents</h2>
+          <span id="docCount" class="pill">0</span>
+        </div>
+        <ul id="docList" class="doc-list">
+          <li class="empty-hint">No documents uploaded yet.</li>
+        </ul>
+      </section>
+
+      <section class="panel analysis-panel" id="analysisPanel" hidden>
+        <div class="panel-header">
+          <h2>Whole-Document Analysis</h2>
+          <button type="button" id="viewAllChunksBtn" class="btn-link">Browse Chunks</button>
+        </div>
+        <div class="stats-grid" id="docStats"></div>
+        <div class="analysis-block">
+          <h3>Key Topics</h3>
+          <div id="docTopics" class="topic-list"></div>
+        </div>
+        <div class="analysis-block">
+          <h3>Sections</h3>
+          <ul id="docSections" class="section-list"></ul>
+        </div>
+        <div class="analysis-block">
+          <h3>Document Summary</h3>
+          <p id="docSummary" class="summary-text"></p>
+        </div>
+      </section>
+
+      <details class="panel settings-panel">
+        <summary>Retrieval &amp; Answer Settings</summary>
+        <form class="settings-body" onsubmit="return false;">
+          <label>
+            Answer Mode
+            <select id="llmProvider">
+              <option value="local">Local Grounded (Zero API Key)</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic Claude</option>
+              <option value="ollama">Ollama (Local LLM)</option>
+            </select>
+          </label>
+          <label id="apiKeyRow" hidden>
+            API Key (session only)
+            <input type="password" id="llmApiKey" placeholder="Paste API key or leave blank if in .env" />
+          </label>
+          <label id="modelRow" hidden>
+            Model (optional)
+            <input type="text" id="llmModel" placeholder="e.g. gemini-2.5-flash, gpt-4o-mini" />
+          </label>
+          <label>
+            Top-K Relevant Chunks: <span id="topKVal">4</span>
+            <input type="range" id="topK" min="1" max="8" value="4" />
+          </label>
+          <label>
+            Relevance Threshold: <span id="minScoreVal">0.10</span>
+            <input type="range" id="minScore" min="0.05" max="0.50" step="0.05" value="0.10" />
+          </label>
+        </form>
+      </details>
+    </aside>
+
+    <main class="chat-area">
+      <header class="chat-header">
+        <div>
+          <h2 id="activeDocTitle">Select or upload a document to begin</h2>
+          <p id="activeDocMeta" class="chat-subtitle">
+            Answers are strictly grounded in the uploaded document and include exact supporting chunks.
+          </p>
+        </div>
+        <div class="quick-actions" id="quickActions" hidden>
+          <button type="button" class="chip" data-q="Summarize the whole document">Summarize whole doc</button>
+          <button type="button" class="chip" data-q="What are the key topics and sections?">Key topics</button>
+        </div>
+      </header>
+
+      <section id="chatMessages" class="chat-messages">
+        <div class="welcome-card">
+          <h3>How DocuChat Works</h3>
+          <ol>
+            <li><strong>Upload any document</strong> (PDF, DOCX, Markdown, TXT, CSV, or JSON).</li>
+            <li><strong>Whole-document indexing</strong> parses every page/section into citable chunks (<code>C1</code>, <code>C2</code>, ...) and summarizes the entire file.</li>
+            <li><strong>Strict relevant answers only</strong>: if your question isn't covered in the document, the chatbot refuses to guess.</li>
+            <li><strong>Exact chunk proof</strong>: every answer displays the exact verbatim chunks, relevance scores, and matched terms.</li>
+          </ol>
+        </div>
+      </section>
+
+      <form id="chatForm" class="chat-input-bar">
+        <input
+          type="text"
+          id="questionInput"
+          placeholder="Ask a question about the uploaded document..."
+          autocomplete="off"
+          disabled
+        />
+        <button type="submit" id="askBtn" disabled>Ask</button>
+      </form>
+    </main>
+  </div>
+
+  <dialog id="chunksModal" class="chunks-modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">All Document Chunks</h3>
+      <button type="button" id="closeModalBtn" class="btn-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-search">
+      <input type="search" id="chunkFilterInput" placeholder="Filter chunks by keyword or section..." />
+    </div>
+    <div id="modalChunksList" class="modal-chunks-list"></div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+[project]
+name = "docuchat"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "Divyansh Gupta", email = "divyanshvinu12@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.166.0",
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
+    "pydantic>=2.14.4",
+    "pypdf>=7.3.1",
+    "python-docx>=1.2.0",
+    "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.34",
+    "rank-bm25>=0.2.2",
+    "scikit-learn>=1.9.1",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[project.scripts]
+docuchat = "docuchat:main"
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

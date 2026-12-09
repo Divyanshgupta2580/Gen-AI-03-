@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import asyncio
-
 from app.analyzer import analyze_document
 from app.chunker import chunk_segments
 from app.parser import parse_document
@@ -42,14 +40,12 @@ def test_whole_document_analysis_captures_all_sections_and_topics():
 
 def test_relevant_question_returns_grounded_answer_and_exact_chunk():
     analysis, retriever, _ = _build_fixture()
-    resp = asyncio.run(
-        answer_question(
-            question="How much is the home office equipment stipend?",
-            retriever=retriever,
-            analysis=analysis,
-            top_k=3,
-            min_score=0.10,
-        )
+    resp = answer_question(
+        question="How much is the home office equipment stipend?",
+        retriever=retriever,
+        analysis=analysis,
+        top_k=3,
+        min_score=0.10,
     )
     assert resp.answered is True
     assert "1,500" in resp.answer
@@ -66,14 +62,12 @@ def test_relevant_question_returns_grounded_answer_and_exact_chunk():
 
 def test_unrelated_question_is_rejected_with_no_chunks():
     analysis, retriever, _ = _build_fixture()
-    resp = asyncio.run(
-        answer_question(
-            question="What is the boiling point of liquid nitrogen on Mars?",
-            retriever=retriever,
-            analysis=analysis,
-            top_k=3,
-            min_score=0.10,
-        )
+    resp = answer_question(
+        question="What is the boiling point of liquid nitrogen on Mars?",
+        retriever=retriever,
+        analysis=analysis,
+        top_k=3,
+        min_score=0.10,
     )
     assert resp.answered is False
     assert resp.relevant_chunks == []
@@ -86,14 +80,11 @@ def test_unrelated_question_is_rejected_with_no_chunks():
 
 def test_overview_question_returns_whole_doc_summary_and_chunks():
     analysis, retriever, _ = _build_fixture()
-    resp = asyncio.run(
-        answer_question(
-            question="Summarize the whole document",
-            retriever=retriever,
-            analysis=analysis,
-            top_k=3,
-        )
+    resp = answer_question(
+        question="Summarize the whole document",
+        retriever=retriever,
+        analysis=analysis,
+        top_k=3,
     )
     assert resp.answered is True
-    assert resp.mode == "whole-document-analysis"
     assert len(resp.relevant_chunks) >= 1

@@ -59,26 +59,8 @@
       </section>
 
       <details class="panel settings-panel">
-        <summary>Retrieval &amp; Answer Settings</summary>
-        <form class="settings-body" onsubmit="return false;">
-          <label>
-            Answer Mode
-            <select id="llmProvider">
-              <option value="local">Local Grounded (Zero API Key)</option>
-              <option value="gemini">Google Gemini</option>
-              <option value="openai">OpenAI</option>
-              <option value="anthropic">Anthropic Claude</option>
-              <option value="ollama">Ollama (Local LLM)</option>
-            </select>
-          </label>
-          <label id="apiKeyRow" hidden>
-            API Key (session only)
-            <input type="password" id="llmApiKey" placeholder="Paste API key or leave blank if in .env" />
-          </label>
-          <label id="modelRow" hidden>
-            Model (optional)
-            <input type="text" id="llmModel" placeholder="e.g. gemini-2.5-flash, gpt-4o-mini" />
-          </label>
+        <summary>Retrieval Settings</summary>
+        <div class="settings-body">
           <label>
             Top-K Relevant Chunks: <span id="topKVal">4</span>
             <input type="range" id="topK" min="1" max="8" value="4" />
@@ -87,7 +69,7 @@
             Relevance Threshold: <span id="minScoreVal">0.10</span>
             <input type="range" id="minScore" min="0.05" max="0.50" step="0.05" value="0.10" />
           </label>
-        </form>
+        </div>
       </details>
     </aside>
 

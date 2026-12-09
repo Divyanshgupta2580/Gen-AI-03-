@@ -17,11 +17,6 @@
   const questionInput = document.getElementById("questionInput");
   const askBtn = document.getElementById("askBtn");
 
-  const llmProvider = document.getElementById("llmProvider");
-  const apiKeyRow = document.getElementById("apiKeyRow");
-  const modelRow = document.getElementById("modelRow");
-  const llmApiKey = document.getElementById("llmApiKey");
-  const llmModel = document.getElementById("llmModel");
   const topKInput = document.getElementById("topK");
   const topKVal = document.getElementById("topKVal");
   const minScoreInput = document.getElementById("minScore");
@@ -62,13 +57,6 @@
     uploadStatus.textContent = msg;
     uploadStatus.className = `status-line ${kind}`.trim();
   }
-
-  llmProvider.addEventListener("change", () => {
-    const val = llmProvider.value;
-    const needsLlm = val !== "local";
-    apiKeyRow.hidden = !needsLlm || val === "ollama";
-    modelRow.hidden = !needsLlm;
-  });
 
   topKInput.addEventListener("input", () => {
     topKVal.textContent = topKInput.value;
@@ -287,7 +275,6 @@
     wrapper.innerHTML = `
       <div class="bot-meta">
         ${statusBadge}
-        <span class="badge badge-mode">Mode: ${escapeHtml(data.mode)}</span>
         <span class="badge badge-mode">Confidence: ${confPct}%</span>
       </div>
       <div class="bot-answer">${formatAnswerWithCitations(data.answer, msgIdx)}</div>
@@ -327,9 +314,6 @@
       question: question.trim(),
       top_k: Number(topKInput.value),
       min_score: Number(minScoreInput.value),
-      llm_provider: llmProvider.value === "local" ? null : llmProvider.value,
-      llm_api_key: llmApiKey.value.trim() || null,
-      llm_model: llmModel.value.trim() || null,
     };
 
     try {

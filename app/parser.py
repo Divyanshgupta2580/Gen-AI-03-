@@ -14,6 +14,14 @@ from app.models import PageSegment
 SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".markdown", ".csv", ".json"}
 
 
+def _decode_text(data: bytes) -> str:
+    """Decode raw bytes as UTF-8 with Latin-1 fallback."""
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data.decode("latin-1", errors="replace")
+
+
 def _normalize_text(text: str) -> str:
     """Normalize line endings and collapse excessive blank lines while preserving paragraphs."""
     text = text.replace("\r\n", "\n").replace("\r", "\n")
@@ -79,12 +87,7 @@ def _parse_docx(data: bytes) -> list[PageSegment]:
 
 
 def _parse_markdown_or_text(data: bytes) -> list[PageSegment]:
-    try:
-        raw = data.decode("utf-8")
-    except UnicodeDecodeError:
-        raw = data.decode("latin-1", errors="replace")
-
-    normalized = _normalize_text(raw)
+    normalized = _normalize_text(_decode_text(data))
     if not normalized:
         raise ValueError("The uploaded text file is empty.")
 
@@ -111,12 +114,7 @@ def _parse_markdown_or_text(data: bytes) -> list[PageSegment]:
 
 
 def _parse_csv(data: bytes) -> list[PageSegment]:
-    try:
-        raw = data.decode("utf-8")
-    except UnicodeDecodeError:
-        raw = data.decode("latin-1", errors="replace")
-
-    reader = csv.reader(io.StringIO(raw))
+    reader = csv.reader(io.StringIO(_decode_text(data)))
     rows = list(reader)
     if not rows:
         raise ValueError("The uploaded CSV file is empty.")

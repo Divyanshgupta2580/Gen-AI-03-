@@ -6,18 +6,7 @@ from datetime import datetime, timezone
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from app.models import Chunk, DocumentAnalysis
-
-_STOPWORDS = {
-    "the", "a", "an", "and", "or", "but", "if", "in", "on", "at", "to", "for",
-    "of", "with", "by", "from", "as", "is", "was", "are", "were", "be", "been",
-    "being", "have", "has", "had", "do", "does", "did", "will", "would", "could",
-    "should", "may", "might", "can", "this", "that", "these", "those", "it", "its",
-    "they", "them", "their", "we", "our", "you", "your", "he", "she", "his", "her",
-    "which", "who", "whom", "what", "when", "where", "why", "how", "not", "no",
-    "so", "than", "too", "very", "just", "also", "into", "over", "after", "before",
-    "between", "under", "above", "all", "each", "more", "most", "other", "some",
-    "such", "only", "own", "same", "then", "there", "here", "about", "up", "out",
-}
+from app.retriever import STOPWORDS
 
 
 def _extract_key_topics(chunks: list[Chunk], top_n: int = 8) -> list[str]:
@@ -40,7 +29,7 @@ def _extract_key_topics(chunks: list[Chunk], top_n: int = 8) -> list[str]:
         selected: list[str] = []
         for term, _ in ranked:
             lower = term.lower()
-            if lower in _STOPWORDS:
+            if lower in STOPWORDS:
                 continue
             # Avoid redundant single words already covered by a selected bigram or vice versa
             if any(lower in existing or existing in lower for existing in selected):

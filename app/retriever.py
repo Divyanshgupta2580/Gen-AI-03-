@@ -9,7 +9,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from app.models import Chunk, RetrievedChunk
 
-_STOPWORDS = {
+STOPWORDS = {
     "the", "a", "an", "and", "or", "but", "if", "in", "on", "at", "to", "for",
     "of", "with", "by", "from", "as", "is", "was", "are", "were", "be", "been",
     "being", "have", "has", "had", "do", "does", "did", "will", "would", "could",
@@ -26,7 +26,7 @@ def tokenize(text: str, drop_stopwords: bool = False) -> list[str]:
     """Lowercase alphanumeric tokenizer."""
     tokens = re.findall(r"[a-z0-9]+(?:['\-][a-z0-9]+)*", text.lower())
     if drop_stopwords:
-        filtered = [t for t in tokens if t not in _STOPWORDS and len(t) > 1]
+        filtered = [t for t in tokens if t not in STOPWORDS and len(t) > 1]
         return filtered if filtered else [t for t in tokens if len(t) > 1]
     return tokens
 
